@@ -11,9 +11,11 @@ public class PauseController : MonoBehaviour
     public string mainMenuSceneName = "MainMenu";
 
     private bool isPaused = false;
+    private GameManager gameManager;
 
     void Awake()
     {
+        gameManager = FindFirstObjectByType<GameManager>();
         ConfigureMenuCanvas(pauseCanvas, 100);
         ConfigureMenuCanvas(optionsCanvas, 110);
         if (pauseCanvas != null) pauseCanvas.SetActive(false);
@@ -45,12 +47,14 @@ public class PauseController : MonoBehaviour
 
     public void TogglePause()
     {
+        if (gameManager != null && gameManager.IsEnding) return;
         if (isPaused) Resume();
         else Pause();
     }
 
     public void Pause()
     {
+        if (gameManager != null && gameManager.IsEnding) return;
         if (isPaused) return;
         isPaused = true;
 

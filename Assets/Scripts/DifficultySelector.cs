@@ -6,12 +6,14 @@ public class DifficultySelector : MonoBehaviour
     [SerializeField] private GameObject difficultyCanvas;
     [SerializeField] private MainMenuManager mainMenuManager;
 
-    void Awake()
-    {
-        if (difficultyCanvas != null) difficultyCanvas.SetActive(false);
-    }
+    public GameObject Screen => difficultyCanvas;
 
-    public void Show() => difficultyCanvas?.SetActive(true);
+    public void Show()
+    {
+        var menu = mainMenuManager != null ? mainMenuManager : FindFirstObjectByType<MainMenuManager>(FindObjectsInactive.Include);
+        if (menu != null) menu.OpenScreen(difficultyCanvas);
+        else difficultyCanvas?.SetActive(true);
+    }
     public void Hide() => difficultyCanvas?.SetActive(false);
     public void SetEasy()   => SetDifficulty(GameSettings.Difficulty.Facil);
     public void SetMedium() => SetDifficulty(GameSettings.Difficulty.Medio);
@@ -29,7 +31,7 @@ public class DifficultySelector : MonoBehaviour
         SceneManager.LoadScene(scene);
     }
 
-    // Método público para enlazar desde un botón UI: vuelve al menú principal
+    // MÃ©todo pÃºblico para enlazar desde un botÃ³n UI: vuelve al menÃº principal
     public void BackToMainMenu()
     {
         Hide();

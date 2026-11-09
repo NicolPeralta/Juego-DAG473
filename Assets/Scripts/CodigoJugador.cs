@@ -19,7 +19,10 @@ public class CodigoJugador : MonoBehaviour
     float lastShot = -Mathf.Infinity;
     float lastRightShot = -Mathf.Infinity;
     public int Puntos => puntos;
-    public float ShotSpeed => Mathf.Max(1, velocidadLanzamiento * velocidadMultiplicador);
+    float ArcadeRoundIncrease => manager != null ? manager.InfiniteRoundIncrease : 0f;
+    public float ShotSpeed => GameSettings.IsArcade ? Mathf.Clamp(GameSettings.ArcadeProjectileSpeed, 10, 60) + ArcadeRoundIncrease
+        : Mathf.Max(1, velocidadLanzamiento * velocidadMultiplicador);
+    public float LeftCooldown => GameSettings.IsArcade ? 1f / (Mathf.Clamp(GameSettings.ArcadeShotsPerSecond, 1, 10) + ArcadeRoundIncrease) : tiempoEntreDisparos;
 
     void Awake()
     {
@@ -48,7 +51,7 @@ public class CodigoJugador : MonoBehaviour
     }
 
     bool UsesSplitShotControls => GameSettings.SelectedDifficulty == GameSettings.Difficulty.Medio
-        || GameSettings.SelectedDifficulty == GameSettings.Difficulty.Dificil;
+        || GameSettings.SelectedDifficulty == GameSettings.Difficulty.Dificil || GameSettings.IsArcade;
 
     public bool TryFireAt(Vector3 target) => TryFireAt(target, false);
 
@@ -57,7 +60,7 @@ public class CodigoJugador : MonoBehaviour
         if (Time.timeScale == 0 || (manager != null && !manager.IsPlaying)) return false;
         if (spreadShot && !UsesSplitShotControls) return false;
         float lastFireTime = spreadShot ? lastRightShot : lastShot;
-        float cooldown = spreadShot ? tiempoEntreDisparosDerechos : tiempoEntreDisparos;
+        float cooldown = spreadShot ? tiempoEntreDisparosDerechos : LeftCooldown;
         if (Time.time - lastFireTime < cooldown || prefabs == null || prefabs.Length == 0) return false;
         Vector3 origin = cannon != null && cannon.Muzzle != null ? cannon.Muzzle.position : transform.position;
         spreadShot &= UsesSplitShotControls;
@@ -91,7 +94,11 @@ public class CodigoJugador : MonoBehaviour
         return true;
     }
 
-    public void SumarPunto() => puntos++;
-    public float GetCooldown01() => tiempoEntreDisparos <= 0 ? 0 : 1f - Mathf.Clamp01((Time.time - lastShot) / tiempoEntreDisparos);
+    public void SumarPunto()
+    {
+        puntos++;
+        if (puntos == 51) GameProgress.UnlockForScore(puntos);
+    }
+    public float GetCooldown01() => LeftCooldown <= 0 ? 0 : 1f - Mathf.Clamp01((Time.time - lastShot) / LeftCooldown);
     public float GetRightCooldown01() => tiempoEntreDisparosDerechos <= 0 ? 0 : 1f - Mathf.Clamp01((Time.time - lastRightShot) / tiempoEntreDisparosDerechos);
 }

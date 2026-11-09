@@ -16,11 +16,20 @@ public class UIController : MonoBehaviour
     [Tooltip("Fuente TMP para 3, 2, 1, ¡YA! y los anuncios de ronda. Vacío conserva la fuente predeterminada.")]
     public TMP_FontAsset fuenteCuentaRegresiva;
 
+    [Header("Dificultad seleccionada")]
+    public TextMeshProUGUI dificultadText;
+    public TMP_FontAsset fuenteDificultad;
+
     private GameManager gm;
 
     void Awake()
     {
         gm = FindFirstObjectByType<GameManager>();
+        if (dificultadText != null)
+        {
+            dificultadText.text = "Modo: " + GameSettings.DifficultyName;
+            if (fuenteDificultad != null) dificultadText.font = fuenteDificultad;
+        }
         if (cooldownDerechoImage != null)
         {
             cooldownDerechoImage.type = Image.Type.Filled;
@@ -77,7 +86,9 @@ public class UIController : MonoBehaviour
             // Ronda actual
             if (roundText != null)
             {
-                roundText.text = $"Nivel {gm.CurrentLevel} / {gm.TotalLevels}  |  Ronda {gm.CurrentRound} / {gm.TotalRounds}";
+                roundText.text = GameSettings.IsArcade
+                    ? $"Arcade | Ronda {gm.CurrentRound} / {(gm.IsInfinite ? "∞" : gm.TotalRounds.ToString())}"
+                    : $"Nivel {gm.CurrentLevel} / {gm.TotalLevels}  |  Ronda {gm.CurrentRound} / {gm.TotalRounds}";
             }
         }
     }

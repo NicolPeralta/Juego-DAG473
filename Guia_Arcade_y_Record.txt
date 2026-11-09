@@ -1,0 +1,50 @@
+ARCADE, DIFICULTAD Y RÉCORDS
+
+MainMenu
+Selecciona "Controlador Arcade y Récords" en la jerarquía.
+
+ArcadeMenuController:
+- Arcade Button / Arcade Text / Arcade Icon: controles del acceso a arcade.
+- Locked Icon / Unlocked Icon: sprites que puedes colocar para los estados.
+- Arcade Canvas: panel independiente de configuración.
+- Values, Decrease Buttons, Increase Buttons: valores y flechas, en este orden:
+  niños simultáneos, cadencia, velocidad del caramelo, tiempo visible,
+  espera entre apariciones, velocidad al subir/bajar, rondas.
+- Play Button y Back Button: jugar y volver.
+Los botones conectan sus acciones automáticamente al iniciar. No es necesario
+añadir otro evento On Click si sustituyes las referencias por tus propios botones.
+Los fondos y botones creados son Images sin sprites: puedes asignar los tuyos.
+
+ScoreboardUI del mismo controlador:
+- Open Button: botón VER RÉCORDS dentro del Canvas Opciones.
+- Leaderboard Canvas / Leaderboard Text: tablero con los cinco mejores.
+- Close Button / Clear Button: cerrar y borrar los récords.
+Borrar récords conserva el desbloqueo arcade y las opciones de audio.
+
+GameScene
+UIController:
+- Dificultad Text: etiqueta del modo seleccionado.
+- Fuente Dificultad: Font Asset de TextMeshPro de esa etiqueta.
+Se mantiene Fuente Cuenta Regresiva para los anuncios y el conteo.
+
+"Controlador Guardar Puntaje" / ScoreboardUI:
+- Name Canvas: formulario al terminar.
+- Name Input: nombre de hasta 20 caracteres.
+- Result Text / Name Error: resultado y mensaje de validación.
+- Save Button: guarda el resultado y vuelve al menú.
+- Finish Arcade Button / Finish Arcade Options Button: terminar desde pausa u opciones; visibles solo en infinito.
+
+Reglas
+- Arcade se desbloquea al alcanzar 51 puntos en una misma partida.
+  El desbloqueo se guarda al obtener el punto, incluso antes del formulario final.
+- Arcade admite 1 a 6 niños simultáneos, 1 a 10 disparos izquierdos por segundo,
+  velocidad de caramelo de 10 a 60, tiempo visible de 0,5 a 6 segundos,
+  espera de 0,25 a 3 segundos y velocidad de movimiento de 2 a 12.
+- Rondas: cualquier cantidad positiva mediante las flechas. Infinito se activa con su botón independiente (Infinite Button / Infinite Text).
+- Arcade no tiene progresión de niveles. El finito conserva sus ajustes; infinito aumenta por ronda 0,1 la cadencia, velocidad del caramelo y movimiento de niños, y reduce 0,1 s el tiempo visible y la espera (mínimos 0,5 s y 0,1 s).
+- El clic derecho mantiene su abanico de ±27 grados y cooldown separado de 5 s.
+- Difícil mantiene tres niños simultáneos: movimiento base 10,5, tiempo visible
+  2,5 s y espera 0,85 s; conserva la progresión por nivel/ronda.
+- Los récords son locales a este ordenador, compartidos entre todos los modos,
+  ordenados por puntos. Se conservan los cinco mejores; en empate, primero el más antiguo.
+- El guardado usa una clave propia de PlayerPrefs: DAG473.Progress.v1.

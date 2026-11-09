@@ -2,7 +2,7 @@ using UnityEngine;
 
 public static class GameSettings
 {
-    public enum Difficulty { Facil, Medio, Dificil }
+    public enum Difficulty { Facil, Medio, Dificil, Arcade }
 
     public static Difficulty SelectedDifficulty = Difficulty.Medio;
     public static string GameSceneName = "GameScene";
@@ -12,6 +12,15 @@ public static class GameSettings
     public static float TiempoVisible = 3f;
     public static float TiempoEntreObjetos = 2f;
     public static float VelocidadMovimiento = 5f;
+
+    public static int ArcadeChildren = 3, ArcadeShotsPerSecond = 2, ArcadeProjectileSpeed = 35;
+    public static int ArcadeMovementSpeed = 6, ArcadeRounds = 3;
+    public static float ArcadeVisibleTime = 3f, ArcadeInterval = 1f;
+    public static bool IsArcade => SelectedDifficulty == Difficulty.Arcade;
+    public static bool ArcadeInfinite = false;
+    public static string DifficultyName => SelectedDifficulty == Difficulty.Facil ? "Fácil"
+        : SelectedDifficulty == Difficulty.Medio ? "Medio"
+        : SelectedDifficulty == Difficulty.Dificil ? "Difícil" : ArcadeInfinite ? "Arcade infinito" : "Arcade";
 
     public static void ApplyDifficulty(Difficulty d)
     {
@@ -38,9 +47,16 @@ public static class GameSettings
                 GameDuration = 300f;    
                 TargetCount = 6;
                 ConcurrentTargets = 3;
-                TiempoVisible = 3f;
-                TiempoEntreObjetos = 1f;
-                VelocidadMovimiento = 9f;
+                TiempoVisible = 2.5f;
+                TiempoEntreObjetos = .85f;
+                VelocidadMovimiento = 10.5f;
+                break;
+            case Difficulty.Arcade:
+                TargetCount = 6;
+                ConcurrentTargets = Mathf.Clamp(ArcadeChildren, 1, 6);
+                TiempoVisible = Mathf.Clamp(ArcadeVisibleTime, .5f, 6f);
+                TiempoEntreObjetos = Mathf.Clamp(ArcadeInterval, .25f, 3f);
+                VelocidadMovimiento = Mathf.Clamp(ArcadeMovementSpeed, 2, 12);
                 break;
         }
     }

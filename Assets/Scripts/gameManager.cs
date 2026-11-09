@@ -14,12 +14,15 @@ public class GameManager : MonoBehaviour
     public bool IsPlaying { get; private set; }
     public int CurrentLevel { get; private set; } = 1;
     public int CurrentRound { get; private set; } = 1;
-    public int TotalRounds => RoundsPerLevel;
-    public int TotalLevels => Mathf.Max(1, levelCount);
+    public int TotalRounds => GameSettings.IsArcade ? Mathf.Max(1, GameSettings.ArcadeRounds) : RoundsPerLevel;
+    public int TotalLevels => GameSettings.IsArcade ? 1 : Mathf.Max(1, levelCount);
+    public bool IsEnding { get; private set; }
+    public bool IsInfinite => GameSettings.IsArcade && GameSettings.ArcadeInfinite;
+    public float InfiniteRoundIncrease => IsInfinite ? Mathf.Max(0, CurrentRound - 1) * .1f : 0f;
     public int CandiesPerShot => CurrentLevel == 1 ? 2 : 3;
     public float RoundLength => roundLength;
     public float CurrentRoundElapsed { get; private set; }
-    public float GameDuration => TotalLevels * RoundsPerLevel * roundLength;
+    public float GameDuration => IsInfinite ? Mathf.Infinity : (float)TotalLevels * TotalRounds * roundLength;
     public IReadOnlyCollection<GameObject> ActiveTargets => activeTargets;
     public GameObject ActiveTarget
     {
@@ -60,10 +63,19 @@ public class GameManager : MonoBehaviour
 
     public void ApplyProgression()
     {
-        float progression = 1f + (CurrentLevel - 1) * .2f + (CurrentRound - 1) * .06f;
+        if (GameSettings.IsArcade)
+        {
+            // Recalculate from the chosen base values so repeated calls never compound.
+            float increase = InfiniteRoundIncrease;
+            velocidadMovimiento = GameSettings.VelocidadMovimiento + increase;
+            tiempoVisible = Mathf.Max(.5f, GameSettings.TiempoVisible - increase);
+            tiempoEntreObjetos = Mathf.Max(.1f, GameSettings.TiempoEntreObjetos - increase);
+            return;
+        }
+        float progression = GameSettings.IsArcade ? 1f : 1f + (CurrentLevel - 1) * .2f + (CurrentRound - 1) * .06f;
         velocidadMovimiento = Mathf.Min(18f, GameSettings.VelocidadMovimiento * progression);
-        tiempoVisible = Mathf.Max(.7f, GameSettings.TiempoVisible / progression);
-        tiempoEntreObjetos = Mathf.Max(.3f, GameSettings.TiempoEntreObjetos / progression);
+        tiempoVisible = Mathf.Max(GameSettings.IsArcade ? .5f : .7f, GameSettings.TiempoVisible / progression);
+        tiempoEntreObjetos = Mathf.Max(GameSettings.IsArcade ? .25f : .3f, GameSettings.TiempoEntreObjetos / progression);
     }
 
     IEnumerator RunLevels()
@@ -71,13 +83,16 @@ public class GameManager : MonoBehaviour
         for (int level = 1; level <= TotalLevels; level++)
         {
             CurrentLevel = level;
-            for (int round = 1; round <= RoundsPerLevel; round++)
+            for (int round = 1; IsInfinite || round <= TotalRounds; round++)
             {
                 CurrentRound = round;
                 CurrentRoundElapsed = 0;
                 ApplyProgression();
                 var banner = gameObject.AddComponent<StartCountdown>();
-                yield return banner.Play($"NIVEL {level}\nRONDA {round} / {RoundsPerLevel}", level == 1 && round == 1);
+                string title = GameSettings.IsArcade
+                    ? $"ARCADE\nRONDA {round} / {(IsInfinite ? "∞" : TotalRounds.ToString())}"
+                    : $"NIVEL {level}\nRONDA {round} / {TotalRounds}";
+                yield return banner.Play(title, level == 1 && round == 1);
                 IsPlaying = true;
                 appearances = StartCoroutine(ControlTargets());
                 while (CurrentRoundElapsed < roundLength)
@@ -92,10 +107,36 @@ public class GameManager : MonoBehaviour
                 yield return LowerAll();
             }
         }
+        IsEnding = true;
+        yield return CompleteGame();
+    }
+
+    public void FinishGame()
+    {
+        if (IsEnding) return;
+        IsEnding = true;
+        IsPlaying = false;
+        StopAllCoroutines();
+        foreach (var banner in GetComponents<StartCountdown>()) Destroy(banner);
+        var pause = FindFirstObjectByType<PauseController>();
+        if (pause != null) pause.Resume();
+        Time.timeScale = 1;
+        AudioListener.pause = false;
+        StartCoroutine(CompleteGame());
+    }
+
+    IEnumerator CompleteGame()
+    {
+        IsPlaying = false;
+        activeTargets.Clear();
+        foreach (var shot in FindObjectsByType<LanzadorObjeto>(FindObjectsSortMode.None)) Destroy(shot.gameObject);
+        yield return LowerAll();
         var finish = gameObject.AddComponent<StartCountdown>();
         yield return finish.PlayMessage("¡PARTIDA COMPLETADA!", 2f);
-        Time.timeScale = 1;
-        SceneManager.LoadScene("MainMenu");
+        var player = FindFirstObjectByType<CodigoJugador>();
+        var scoreboard = FindFirstObjectByType<ScoreboardUI>();
+        if (scoreboard != null) scoreboard.ShowName(player != null ? player.Puntos : 0);
+        else Debug.LogError("Falta ScoreboardUI para guardar el puntaje.");
     }
 
     IEnumerator ControlTargets()

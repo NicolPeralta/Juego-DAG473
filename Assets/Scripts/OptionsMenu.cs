@@ -37,5 +37,10 @@ public class OptionsMenu : MonoBehaviour
     void OnMusicChanged(float value) => AudioManager.Instance?.SetMusic(value);
     void OnSfxChanged(float value) => AudioManager.Instance?.SetSfx(value);
 
-    public void ApplyAndClose() => gameObject.SetActive(false);
+    public void ApplyAndClose()
+    {
+        var menu = FindFirstObjectByType<MainMenuManager>(FindObjectsInactive.Include);
+        if (menu != null) menu.CloseOptions();
+        else gameObject.SetActive(false);
+    }
 }

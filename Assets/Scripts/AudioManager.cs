@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Audio;
+using UnityEngine.SceneManagement;
 
 [DefaultExecutionOrder(-100)]
 public class AudioManager : MonoBehaviour
@@ -11,6 +12,8 @@ public class AudioManager : MonoBehaviour
     public string musicParamName = "MusicaParam";
     public string sfxParamName = "EfectosParam";
     public AudioClip backgroundMusic;
+    [Tooltip("Música para el menú principal, opciones, dificultad, récords y configuración arcade.")]
+    public AudioClip menuMusic;
     public AudioMixerGroup musicGroup;
     public AudioMixerGroup sfxGroup;
     public AudioSource musicSource;
@@ -26,6 +29,7 @@ public class AudioManager : MonoBehaviour
     const string PREF_MUSIC = "AM_Music";
     const string PREF_SFX = "AM_SFX";
     AudioSource sfxSource;
+    bool started;
 
     void Awake()
     {
@@ -55,6 +59,7 @@ public class AudioManager : MonoBehaviour
         sfxSource.loop = false;
         sfxSource.spatialBlend = 0f;
         sfxSource.outputAudioMixerGroup = sfxGroup;
+        SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
     void Start()
@@ -62,11 +67,29 @@ public class AudioManager : MonoBehaviour
         if (Instance != this) return;
         // Unity mixer parameters must be applied after Awake.
         ApplyVolumes();
-        if (musicSource.clip != null) musicSource.Play();
+        started = true;
+        SelectSceneMusic(SceneManager.GetActiveScene());
+    }
+
+    void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (started && mode == LoadSceneMode.Single) SelectSceneMusic(scene);
+    }
+
+    void SelectSceneMusic(Scene scene)
+    {
+        AudioClip clip = scene.name == GameSettings.GameSceneName ? backgroundMusic : menuMusic;
+        if (clip == null) clip = backgroundMusic;
+        if (musicSource == null || clip == null) return;
+        // Navigating menu canvases never restarts the current song.
+        if (musicSource.clip == clip && musicSource.isPlaying) return;
+        musicSource.clip = clip;
+        musicSource.Play();
     }
 
     void OnDestroy()
     {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
         if (Instance == this) Instance = null;
     }
 
