@@ -11,7 +11,7 @@ public class CodigoJugador : MonoBehaviour
     public float tiempoEntreDisparos = 1f;
     [Min(0f)] public float tiempoEntreDisparosDerechos = 5f;
     public AudioClip launchSfx, impactSfxPrefab;
-    [Range(2, 3)] public int defaultVolleySize = 2;
+    [HideInInspector] public int defaultVolleySize = 1;
     public float volleySeparation = .28f;
     CannonAimer cannon;
     GameManager manager;
@@ -46,8 +46,8 @@ public class CodigoJugador : MonoBehaviour
         if (!Mouse.current.leftButton.wasPressedThisFrame && !spreadShot) return;
         Ray ray = camara.ScreenPointToRay(Mouse.current.position.ReadValue());
         Vector3 target = cannon != null ? cannon.GetAimPoint(ray, out _) : ray.GetPoint(50);
-        if (Mouse.current.leftButton.wasPressedThisFrame) TryFireAt(target);
         if (spreadShot) TryFireAt(target, true);
+        else if (Mouse.current.leftButton.wasPressedThisFrame) TryFireAt(target);
     }
 
     bool UsesSplitShotControls => GameSettings.SelectedDifficulty == GameSettings.Difficulty.Medio
@@ -64,20 +64,22 @@ public class CodigoJugador : MonoBehaviour
         if (Time.time - lastFireTime < cooldown || prefabs == null || prefabs.Length == 0) return false;
         Vector3 origin = cannon != null && cannon.Muzzle != null ? cannon.Muzzle.position : transform.position;
         spreadShot &= UsesSplitShotControls;
-        int count = UsesSplitShotControls ? (spreadShot ? 3 : 1)
-            : (manager != null ? manager.CandiesPerShot : Mathf.Clamp(defaultVolleySize, 2, 3));
+        int count = spreadShot ? 3 : 1;
         Vector3 direction = (target - origin).normalized;
         Vector3 side = Vector3.Cross(Vector3.up, direction).normalized;
+        if (side.sqrMagnitude < .001f) side = camara != null ? camara.transform.right : Vector3.right;
+        var validPrefabs = System.Array.FindAll(prefabs, candidate => candidate != null);
+        if (validPrefabs.Length == 0) return false;
+        var prefab = validPrefabs[Random.Range(0, validPrefabs.Length)];
         // Medium/hard: the centre shot follows the cursor; the others fan out horizontally.
         for (int i = 0; i < count; i++)
         {
-            var prefab = prefabs[Random.Range(0, prefabs.Length)];
-            if (prefab == null) continue;
-            Vector3 start = UsesSplitShotControls ? origin
-                : origin + side * ((i - (count - 1) * .5f) * volleySeparation);
             float angle = spreadShot && i > 0 ? (i == 1 ? -27f : 27f) : 0f;
+            // Keep visible candy meshes apart at the muzzle instead of overlapping three surfaces.
+            float offset = angle == 0 ? 0 : Mathf.Sign(angle) * Mathf.Max(.72f, volleySeparation);
+            Vector3 start = origin + side * offset;
             Vector3 shotTarget = angle == 0f ? target
-                : origin + Quaternion.AngleAxis(angle, Vector3.up) * (target - origin);
+                : start + Quaternion.AngleAxis(angle, Vector3.up) * (target - origin);
             var candy = Instantiate(prefab, start, Quaternion.identity);
             var shot = candy.GetComponent<LanzadorObjeto>();
             if (shot == null) shot = candy.AddComponent<LanzadorObjeto>();

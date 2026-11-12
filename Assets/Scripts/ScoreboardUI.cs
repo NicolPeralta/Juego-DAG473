@@ -24,6 +24,7 @@ public class ScoreboardUI : MonoBehaviour
 
     void Start()
     {
+        ConfigureNameInput();
         if (openButton != null) openButton.onClick.AddListener(Open);
         if (closeButton != null) closeButton.onClick.AddListener(Close);
         if (clearButton != null) clearButton.onClick.AddListener(Clear);
@@ -57,7 +58,38 @@ public class ScoreboardUI : MonoBehaviour
         if (menu != null) menu.CloseScreen(leaderboardCanvas);
         else if (leaderboardCanvas != null) leaderboardCanvas.SetActive(false);
     }
-    public void Clear() { GameProgress.ClearRecords(); Refresh(); }
+    public void Clear()
+    {
+        GameProgress.ClearRecords();
+        Refresh();
+        FindFirstObjectByType<ArcadeMenuController>(FindObjectsInactive.Include)?.Refresh();
+    }
+    public void ConfigureNameInput()
+    {
+        if (nameInput == null || nameInput.textViewport == null || nameInput.textComponent == null) return;
+        // The viewport follows the resized box; TMP may only scroll its text, never the background.
+        var viewport = nameInput.textViewport;
+        viewport.anchorMin = Vector2.zero; viewport.anchorMax = Vector2.one;
+        viewport.offsetMin = new Vector2(16, 6); viewport.offsetMax = new Vector2(-16, -6);
+        var text = nameInput.textComponent;
+        text.rectTransform.anchorMin = Vector2.zero; text.rectTransform.anchorMax = Vector2.one;
+        text.rectTransform.pivot = new Vector2(0, .5f);
+        text.rectTransform.offsetMin = text.rectTransform.offsetMax = Vector2.zero;
+        text.alignment = TextAlignmentOptions.MidlineLeft;
+        text.enableAutoSizing = true;
+        text.fontSizeMin = 12;
+        text.fontSizeMax = Mathf.Max(12, text.fontSizeMax);
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        text.richText = false;
+        if (nameInput.placeholder != null)
+        {
+            var rect = nameInput.placeholder.rectTransform;
+            rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            if (nameInput.placeholder is TMP_Text placeholder) placeholder.alignment = TextAlignmentOptions.MidlineLeft;
+        }
+        nameInput.lineType = TMP_InputField.LineType.SingleLine;
+    }
     public void Refresh()
     {
         if (leaderboardText == null) return;
@@ -78,7 +110,7 @@ public class ScoreboardUI : MonoBehaviour
         pendingScore = score; pendingMode = GameSettings.DifficultyName;
         submitted = false; waiting = true;
         GameProgress.UnlockForScore(score);
-        if (resultText != null) resultText.text = $"{score} puntos · {pendingMode}" + (score > 50 ? "\n¡Modo arcade desbloqueado!" : "");
+        if (resultText != null) resultText.text = $"{score} puntos · {pendingMode}" + (GameProgress.ArcadeUnlocked ? "\n¡Modo arcade desbloqueado!" : "");
         if (nameError != null) nameError.text = "";
         if (saveButton != null) saveButton.interactable = true;
         if (finishArcadeButton != null) finishArcadeButton.gameObject.SetActive(false);

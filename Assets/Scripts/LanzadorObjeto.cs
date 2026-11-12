@@ -33,6 +33,7 @@ public class LanzadorObjeto : MonoBehaviour
             body.angularVelocity = Vector3.zero;
             body.useGravity = false;
             body.isKinematic = true;
+            body.interpolation = RigidbodyInterpolation.Interpolate;
         }
         // Sweep the projectile's centre instead of allowing its large visual
         // collider to score early, to one side of the cursor.
@@ -77,9 +78,11 @@ public class LanzadorObjeto : MonoBehaviour
                 if (!yaGolpeo) FinishFlight();
                 return;
             }
-            if (body != null) body.position = next;
-            else transform.position = next;
         }
+        // Sweep with small steps, but move the visible rigidbody once per physics frame.
+        Vector3 position = PositionOnArc(flightElapsed / flightDuration);
+        if (body != null) body.MovePosition(position);
+        else transform.position = position;
         if (flightElapsed >= flightDuration)
         {
             // A curve ending exactly on a mesh may touch it without crossing a

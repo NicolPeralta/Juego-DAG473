@@ -42,7 +42,12 @@ public class ArcadeMenuController : MonoBehaviour
     {
         bool unlocked = GameProgress.ArcadeUnlocked;
         if (arcadeButton != null) arcadeButton.interactable = unlocked;
-        if (arcadeText != null) arcadeText.text = unlocked ? "ARCADE" : "ARCADE BLOQUEADO · 51 PUNTOS";
+        if (arcadeText != null)
+        {
+            arcadeText.enableAutoSizing = true;
+            arcadeText.overflowMode = TextOverflowModes.Ellipsis;
+            arcadeText.text = unlocked ? "ARCADE" : "ARCADE BLOQUEADO\n51 PUNTOS";
+        }
         if (arcadeIcon != null)
         {
             arcadeIcon.sprite = unlocked ? unlockedIcon : lockedIcon;

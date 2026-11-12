@@ -2,6 +2,9 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
+using TMPro;
 
 public class GameManager : MonoBehaviour
 {
@@ -19,7 +22,7 @@ public class GameManager : MonoBehaviour
     public bool IsEnding { get; private set; }
     public bool IsInfinite => GameSettings.IsArcade && GameSettings.ArcadeInfinite;
     public float InfiniteRoundIncrease => IsInfinite ? Mathf.Max(0, CurrentRound - 1) * .1f : 0f;
-    public int CandiesPerShot => CurrentLevel == 1 ? 2 : 3;
+    public int CandiesPerShot => 1;
     public float RoundLength => roundLength;
     public float CurrentRoundElapsed { get; private set; }
     public float GameDuration => IsInfinite ? Mathf.Infinity : (float)TotalLevels * TotalRounds * roundLength;
@@ -41,6 +44,45 @@ public class GameManager : MonoBehaviour
     }
     GameObject previous;
     Coroutine appearances;
+
+    Keyboard codeKeyboard;
+    int finishCodeIndex;
+    const string FinishCode = "NICO";
+
+    void OnEnable() => BindKeyboard();
+    void Update()
+    {
+        if (codeKeyboard != Keyboard.current) BindKeyboard();
+    }
+    void BindKeyboard()
+    {
+        if (codeKeyboard != null) codeKeyboard.onTextInput -= ProcessFinishCode;
+        codeKeyboard = Keyboard.current;
+        finishCodeIndex = 0;
+        if (codeKeyboard != null) codeKeyboard.onTextInput += ProcessFinishCode;
+    }
+    void OnDisable()
+    {
+        if (codeKeyboard != null) codeKeyboard.onTextInput -= ProcessFinishCode;
+        codeKeyboard = null;
+        finishCodeIndex = 0;
+    }
+    public void ProcessFinishCode(char character)
+    {
+        if (IsEnding) return;
+        var selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+        if (selected != null && (selected.GetComponent<TMP_InputField>() != null || selected.GetComponent<UnityEngine.UI.InputField>() != null))
+        {
+            finishCodeIndex = 0;
+            return;
+        }
+        char key = char.ToUpperInvariant(character);
+        finishCodeIndex = key == FinishCode[finishCodeIndex] ? finishCodeIndex + 1 : key == 'N' ? 1 : 0;
+        if (finishCodeIndex != FinishCode.Length) return;
+        finishCodeIndex = 0;
+        GameProgress.UnlockArcade();
+        FinishGame();
+    }
 
     void Start()
     {

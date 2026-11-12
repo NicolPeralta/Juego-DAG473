@@ -19,7 +19,7 @@ ScoreboardUI del mismo controlador:
 - Open Button: botón VER RÉCORDS dentro del Canvas Opciones.
 - Leaderboard Canvas / Leaderboard Text: tablero con los cinco mejores.
 - Close Button / Clear Button: cerrar y borrar los récords.
-Borrar récords conserva el desbloqueo arcade y las opciones de audio.
+Borrar récords vuelve a bloquear Arcade; conserva las opciones de audio.
 
 GameScene
 UIController:
@@ -48,3 +48,10 @@ Reglas
 - Los récords son locales a este ordenador, compartidos entre todos los modos,
   ordenados por puntos. Se conservan los cinco mejores; en empate, primero el más antiguo.
 - El guardado usa una clave propia de PlayerPrefs: DAG473.Progress.v1.
+
+AJUSTES FINALES
+- Escribir NICO durante cualquier partida la termina y desbloquea Arcade, incluso con 0 puntos.
+- NICO no se interpreta mientras escribes tu nombre.
+- Borrar récords elimina puntajes y vuelve a bloquear Arcade.
+- Clic izquierdo: un dulce en todos los modos. Clic derecho: tres, con cooldown separado.
+- Prefabs de disparo: CarameloMenta, GomitaMorada y GomitaVerde, con los componentes originales.

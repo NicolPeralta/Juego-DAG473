@@ -38,6 +38,10 @@ public static class GameProgress
     public static bool UnlockForScore(int score)
     {
         if (score <= 50) return false;
+        return UnlockArcade();
+    }
+    public static bool UnlockArcade()
+    {
         var data = Read();
         if (data.arcadeUnlocked) return false;
         data.arcadeUnlocked = true;
@@ -61,6 +65,7 @@ public static class GameProgress
     {
         var data = Read();
         data.records.Clear();
+        data.arcadeUnlocked = false;
         Write(data);
     }
 }
