@@ -134,6 +134,6 @@ public class ScoreboardUI : MonoBehaviour
         if (saveButton != null) saveButton.interactable = false;
         GameProgress.SaveScore(playerName, pendingScore, pendingMode);
         Time.timeScale = 1; AudioListener.pause = false;
-        SceneManager.LoadScene("MainMenu");
+        SceneTransition.Load("MainMenu");
     }
 }

@@ -118,6 +118,6 @@ public class ArcadeMenuController : MonoBehaviour
         GameSettings.ApplyDifficulty(GameSettings.Difficulty.Arcade);
         Time.timeScale = 1;
         AudioListener.pause = false;
-        SceneManager.LoadScene(GameSettings.GameSceneName);
+        SceneTransition.Load(GameSettings.GameSceneName);
     }
 }

@@ -44,7 +44,7 @@ public class CannonAimer : MonoBehaviour
 
     void Update()
     {
-        if (Time.timeScale == 0 || aimCamera == null || Mouse.current == null) return;
+        if (SceneTransition.IsTransitioning || Time.timeScale == 0 || aimCamera == null || Mouse.current == null) return;
         if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
         Ray ray = aimCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
         AimAt(GetAimPoint(ray, out _), Time.deltaTime);

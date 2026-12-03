@@ -28,7 +28,7 @@ public class DifficultySelector : MonoBehaviour
     private void StartGame()
     {
         string scene = string.IsNullOrEmpty(GameSettings.GameSceneName) ? "Game" : GameSettings.GameSceneName;
-        SceneManager.LoadScene(scene);
+        SceneTransition.Load(scene);
     }
 
     // Método público para enlazar desde un botón UI: vuelve al menú principal

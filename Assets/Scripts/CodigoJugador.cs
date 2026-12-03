@@ -40,7 +40,7 @@ public class CodigoJugador : MonoBehaviour
 
     void Update()
     {
-        if (Time.timeScale == 0 || camara == null || Mouse.current == null) return;
+        if (SceneTransition.IsTransitioning || Time.timeScale == 0 || camara == null || Mouse.current == null) return;
         if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
         bool spreadShot = Mouse.current.rightButton.wasPressedThisFrame && UsesSplitShotControls;
         if (!Mouse.current.leftButton.wasPressedThisFrame && !spreadShot) return;
@@ -57,7 +57,7 @@ public class CodigoJugador : MonoBehaviour
 
     public bool TryFireAt(Vector3 target, bool spreadShot)
     {
-        if (Time.timeScale == 0 || (manager != null && !manager.IsPlaying)) return false;
+        if (SceneTransition.IsTransitioning || Time.timeScale == 0 || (manager != null && !manager.IsPlaying)) return false;
         if (spreadShot && !UsesSplitShotControls) return false;
         float lastFireTime = spreadShot ? lastRightShot : lastShot;
         float cooldown = spreadShot ? tiempoEntreDisparosDerechos : LeftCooldown;
@@ -91,6 +91,11 @@ public class CodigoJugador : MonoBehaviour
         }
         AudioManager.Instance?.PlaySfx(launchSfx);
         ProjectileEffects.RedSmoke(origin, cannon != null ? cannon.MuzzleDirection : direction);
+        if (camara != null)
+        {
+            var shake = camara.GetComponent<CannonCameraShake>();
+            if (shake != null) shake.Kick(spreadShot ? 1.25f : 1f);
+        }
         if (spreadShot) lastRightShot = Time.time;
         else lastShot = Time.time;
         return true;

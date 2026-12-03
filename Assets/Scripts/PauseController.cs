@@ -105,7 +105,7 @@ public class PauseController : MonoBehaviour
         Time.timeScale = 1f;
         AudioListener.pause = false;
         if (!string.IsNullOrEmpty(mainMenuSceneName))
-            SceneManager.LoadScene(mainMenuSceneName);
+            SceneTransition.Load(mainMenuSceneName);
         else
         {
 #if UNITY_EDITOR

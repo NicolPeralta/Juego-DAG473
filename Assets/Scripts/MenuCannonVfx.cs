@@ -21,6 +21,8 @@ public class MenuCannonVfx : MonoBehaviour
         var emission = Smoke.emission; emission.rateOverTime = 0;
         var shape = Smoke.shape; shape.shapeType = ParticleSystemShapeType.Cone; shape.angle = 18; shape.radius = .3f;
         var velocity = Smoke.velocityOverLifetime; velocity.enabled = true; velocity.space = ParticleSystemSimulationSpace.World; velocity.y = .6f;
+        var noise = Smoke.noise; noise.enabled = true; noise.strength = .25f; noise.frequency = .6f; noise.scrollSpeed = .4f;
+        var limit = Smoke.limitVelocityOverLifetime; limit.enabled = true; limit.limit = 2f; limit.dampen = .3f;
         var size = Smoke.sizeOverLifetime; size.enabled = true; size.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.Linear(0, .6f, 1, 2.4f));
         var gradient = new Gradient(); gradient.SetKeys(new[]{new GradientColorKey(Color.white,0),new GradientColorKey(Color.white,1)},new[]{new GradientAlphaKey(.8f,0),new GradientAlphaKey(0,1)});
         var color = Smoke.colorOverLifetime; color.enabled = true; color.color = gradient;
@@ -38,3 +40,4 @@ public class MenuCannonVfx : MonoBehaviour
         if (Time.unscaledTime >= nextShot) { Pulse(); nextShot = Time.unscaledTime + Mathf.Max(1,interval); }
     }
 }
+
